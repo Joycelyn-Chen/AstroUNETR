@@ -3,7 +3,7 @@
   const VS = `
     attribute vec4 p;
     uniform float yaw, pitch, zoom, aspect, size, offx;
-    varying float v; varying float depth;
+    varying float v;
     void main() {
       vec3 q = p.xyz / 255.0 - 0.5;
       float cy = cos(yaw), sy = sin(yaw), cp = cos(pitch), sp = sin(pitch);
@@ -14,24 +14,30 @@
       xy.x /= max(aspect, 1.0); xy.y *= min(aspect, 1.0);
       gl_Position = vec4(xy.x + offx, xy.y, s.z * 0.5, 1.0);
       gl_PointSize = size * persp;
-      v = p.w / 255.0; depth = clamp(0.5 - s.z * 0.7, 0.0, 1.0);
+      v = p.w / 255.0;
     }`;
   const FS = `
     precision mediump float;
-    uniform vec3 flat_; uniform float useFlat, alpha, round_;
-    varying float v; varying float depth;
+    uniform vec3 flat_; uniform float useFlat, alpha, round_, own;
+    varying float v;
     vec3 viridis(float t) {
-      vec3 a = vec3(0.267, 0.005, 0.329), b = vec3(0.230, 0.322, 0.546), c = vec3(0.128, 0.567, 0.551),
-           d = vec3(0.369, 0.789, 0.383), e = vec3(0.993, 0.906, 0.144);
-      if (t < 0.25) return mix(a, b, t * 4.0);
-      if (t < 0.5) return mix(b, c, (t - 0.25) * 4.0);
-      if (t < 0.75) return mix(c, d, (t - 0.5) * 4.0);
-      return mix(d, e, (t - 0.75) * 4.0);
+      vec3 c0 = vec3(68., 1., 84.), c1 = vec3(71., 44., 122.), c2 = vec3(59., 81., 139.), c3 = vec3(44., 113., 142.),
+           c4 = vec3(33., 144., 141.), c5 = vec3(39., 173., 129.), c6 = vec3(92., 200., 99.), c7 = vec3(170., 220., 50.),
+           c8 = vec3(253., 231., 37.);
+      float x = clamp(t, 0.0, 1.0) * 8.0;
+      vec3 c = mix(c0, c1, clamp(x, 0., 1.));
+      c = mix(c, c2, clamp(x - 1., 0., 1.)); c = mix(c, c3, clamp(x - 2., 0., 1.));
+      c = mix(c, c4, clamp(x - 3., 0., 1.)); c = mix(c, c5, clamp(x - 4., 0., 1.));
+      c = mix(c, c6, clamp(x - 5., 0., 1.)); c = mix(c, c7, clamp(x - 6., 0., 1.));
+      c = mix(c, c8, clamp(x - 7., 0., 1.));
+      return c / 255.0;
     }
     void main() {
       if (round_ > 0.5 && length(gl_PointCoord - 0.5) > 0.5) discard;
-      vec3 col = useFlat > 0.5 ? flat_ * (0.65 + 0.45 * v) : viridis(clamp(0.22 + v * 0.95, 0.0, 1.0));
-      gl_FragColor = vec4(col * (0.7 + 0.55 * depth), alpha);
+      // stored values span log n = -4.80..-1.48; the paper's colour bar spans -5.0..-1.5
+      // the bubble is stored on its own range, as the K3D export colours it
+      float t = own > 0.5 ? v : (-4.8008 + v * 3.3225 + 5.0) / 3.5;
+      gl_FragColor = vec4(useFlat > 0.5 ? flat_ : viridis(t), alpha);
     }`;
 
   let dataPromise;
@@ -66,7 +72,7 @@
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 4, gl.UNSIGNED_BYTE, false, 4, 0);
     const U = {};
-    ['yaw', 'pitch', 'zoom', 'aspect', 'size', 'offx', 'flat_', 'useFlat', 'alpha', 'round_']
+    ['yaw', 'pitch', 'zoom', 'aspect', 'size', 'offx', 'flat_', 'useFlat', 'alpha', 'round_', 'own']
       .forEach(n => U[n] = gl.getUniformLocation(prog, n));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -88,11 +94,12 @@
         gl.uniform1f(U.useFlat, flat ? 1 : 0);
         if (flat) gl.uniform3fv(U.flat_, flat);
         gl.uniform1f(U.round_, round ? 1 : 0);
+        gl.uniform1f(U.own, start === meta.gas ? 1 : 0);
         gl.drawArrays(gl.POINTS, start, count);
       };
       // translucent gas first, then the bubble (depth-tested), then supernovae on top
-      gl.disable(gl.DEPTH_TEST);
-      if (state.gas) layer(0, meta.gas, 3.6, state.gasAlpha, null, false);
+      if (state.gasAlpha >= 0.99) gl.enable(gl.DEPTH_TEST); else gl.disable(gl.DEPTH_TEST);
+      if (state.gas) layer(0, meta.gas, 4.2, state.gasAlpha, null, false);
       gl.enable(gl.DEPTH_TEST);
       if (state.sb) layer(meta.gas, meta.sb, 3.0, 0.95, state.highlight ? [1.0, 0.56, 0.62] : null, false);
       gl.disable(gl.DEPTH_TEST);

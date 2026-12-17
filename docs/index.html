@@ -55,20 +55,21 @@
 </ul></div></section>
 
 <section class="alt" id="explore"><div class="wrap"><h2>Explore SB 230 in 3D</h2>
-<div class="stage"><canvas id="explorer-canvas" tabindex="0" aria-label="Rotatable 3D point cloud of hot gas, superbubble SB 230 and supernova injections. Drag or use arrow keys to rotate."></canvas>
+<div class="stage light"><canvas id="explorer-canvas" tabindex="0" aria-label="Rotatable 3D point cloud of hot gas, superbubble SB 230 and supernova injections. Drag or use arrow keys to rotate."></canvas>
 <div class="hud">t = 213 Myr · 1 kpc³ · drag to rotate</div></div>
 <div class="controls">
+<span><button type="button" data-view="input" aria-pressed="true">Input</button> <button type="button" data-view="output" aria-pressed="false">Output (SB 230)</button></span>
 <label><input type="checkbox" id="t-gas"><span class="dot" style="background:#21918c"></span>Hot gas</label>
 <label><input type="checkbox" id="t-sb"><span class="dot" style="background:var(--mask)"></span>SB 230</label>
 <label><input type="checkbox" id="t-sn"><span class="dot" style="background:#ff9e33"></span>SN injections</label>
 <label><input type="checkbox" id="t-highlight">Highlight bubble</label>
 <label><input type="checkbox" id="t-spin">Auto-rotate</label>
-<label>Gas opacity <input type="range" id="gas-alpha" min="0.02" max="0.8" step="0.01" value="0.32"></label>
+<label>Gas opacity <input type="range" id="gas-alpha" min="0.02" max="1" step="0.01" value="1"></label>
 <label>Zoom <input type="range" id="zoom" min="0.8" max="2.6" step="0.05" value="1.35"></label>
 <button type="button" id="reset">Reset view</button>
 </div>
-<div class="colorbar">lower density <i></i> higher density</div>
-<figcaption style="text-align:center">A downsampled surface sample of the simulation snapshot, for web viewing. The full-resolution interactive figure is in the <a href="https://doi.org/10.3847/1538-4357/ae5a26">online article</a>.</figcaption>
+<div class="colorbar">−5.0 <i></i> −1.5 &nbsp; log(n / cm⁻³)</div>
+<figcaption style="text-align:center">A downsampled surface sample of the simulation snapshot, for web viewing. The colour bar applies to the hot gas; SB 230 is coloured on its own density range (log n from −4.5 to 1.7). The full-resolution interactive figure is in the <a href="https://doi.org/10.3847/1538-4357/ae5a26">online article</a>.</figcaption>
 </div></section>
 
 <section id="abstract"><div class="wrap"><h2>Abstract</h2>

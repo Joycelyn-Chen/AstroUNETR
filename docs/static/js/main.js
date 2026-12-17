@@ -87,13 +87,20 @@
   createCloud(hero, { offx: 0, zoom: 1.5, gasAlpha: 0.3, sn: false }).catch(e => fail(hero, e));
 
   const view = $('#explorer-canvas');
-  createCloud(view, { interactive: true, spin: false }).then(cloud => {
+  createCloud(view, { interactive: true, spin: false, gasAlpha: 1, sb: false, sn: false, highlight: false }).then(cloud => {
     const s = cloud.state, home = { yaw: s.yaw, pitch: s.pitch, zoom: s.zoom };
     ['gas', 'sb', 'sn', 'highlight', 'spin'].forEach(k => {
       const box = $(`#t-${k}`);
       box.checked = s[k];
       box.addEventListener('change', () => { s[k] = box.checked; cloud.redraw(); });
     });
+    const preset = p => {
+      Object.assign(s, { gas: p === 'input', sb: p === 'output', gasAlpha: 1 });
+      $('#t-gas').checked = s.gas; $('#t-sb').checked = s.sb; $('#gas-alpha').value = 1;
+      $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === p));
+      cloud.redraw();
+    };
+    $$('[data-view]').forEach(b => b.addEventListener('click', () => preset(b.dataset.view)));
     view.addEventListener('pointerdown', () => $('#t-spin').checked = false);
     $('#gas-alpha').addEventListener('input', e => { s.gasAlpha = +e.target.value; cloud.redraw(); });
     $('#zoom').addEventListener('input', e => { s.zoom = +e.target.value; cloud.redraw(); });
