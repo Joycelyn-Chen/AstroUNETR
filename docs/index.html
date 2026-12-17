@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro-UNETR · Segmenting Superbubbles with Computer Vision</title>
+<meta name="description" content="3D segmentation and tracking of superbubbles in MHD simulations of the interstellar medium (ApJ 1004, 47, 2026).">
+<meta property="og:title" content="Astro-UNETR: Segmenting Superbubbles in a Simulated Multiphase Interstellar Medium using Computer Vision">
+<meta property="og:image" content="https://joycelyn-chen.github.io/AstroUNETR/static/img/teaser-io.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20aria-hidden%3D%22true%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214%22%20fill%3D%22%23440154%22/%3E%3Cpath%20d%3D%22M9%2019c-2-5%202-9%207-8%202-4%209-3%208%203%203%203%201%209-4%208-3%204-10%202-11-3z%22%20fill%3D%22%2321918c%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2217%22%20r%3D%223%22%20fill%3D%22%23fde725%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#440154"/><path d="M9 19c-2-5 2-9 7-8 2-4 9-3 8 3 3 3 1 9-4 8-3 4-10 2-11-3z" fill="#21918c"/><circle cx="17" cy="17" r="3" fill="#fde725"/></svg><span>Astro-UNETR</span></a>
+<nav><a href="#explore">3D View</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#tracking">Tracking</a><a href="#results">Results</a><a href="#bibtex">BibTeX</a></nav>
+</header>
+
+<div class="hero" id="top">
+<canvas id="hero-canvas" aria-hidden="true"></canvas>
+<div class="hero-inner">
+<h1 class="title"><span>Astro-UNETR</span></h1>
+<p class="subtitle">Segmenting Superbubbles in a Simulated Multiphase Interstellar Medium using Computer Vision</p>
+<div class="authors">
+<a href="https://orcid.org/0009-0003-8307-1735">Jing-Wen Chen<sup>1</sup></a>
+<a href="https://orcid.org/0000-0001-7301-5666">Alex S. Hill<sup>1,2</sup></a>
+<a href="https://orcid.org/0000-0002-2465-8937">Anna Ordog<sup>1,2,3</sup></a>
+<a href="https://orcid.org/0000-0001-5181-6673">Rebecca A. Booth<sup>4</sup></a>
+<a href="https://orcid.org/0000-0002-8464-8650">Mohamed S. Shehata<sup>1</sup></a>
+</div>
+<ul class="affils">
+<li><sup>1</sup>University of British Columbia, Okanagan Campus</li>
+<li><sup>2</sup>Dominion Radio Astrophysical Observatory, National Research Council Canada</li>
+<li><sup>3</sup>University of Western Ontario · <sup>4</sup>University of Calgary</li>
+</ul>
+<a class="venue" href="https://doi.org/10.3847/1538-4357/ae5a26">The Astrophysical Journal, 1004:47 (2026)</a>
+<div class="buttons">
+<a class="btn" href="https://doi.org/10.3847/1538-4357/ae5a26">Paper</a>
+<a class="btn" href="https://arxiv.org/abs/2603.27741">arXiv</a>
+<a class="btn" href="https://github.com/Joycelyn-Chen/AstroUNETR">Code</a>
+<a class="btn" href="https://doi.org/10.5281/zenodo.17468097">Zenodo</a>
+<a class="btn" href="#bibtex">BibTeX</a>
+</div>
+</div>
+<a class="scroll-hint" href="#news">SCROLL ↓</a>
+<div class="hero-note">Simulation data: hot gas (viridis) and superbubble SB 230 (rose), t = 213 Myr</div>
+</div>
+
+<main>
+<section class="news" id="news"><div class="wrap narrow"><h2>News</h2><ul>
+<li><time>Jun 2026</time><span>Published in <a href="https://doi.org/10.3847/1538-4357/ae5a26">The Astrophysical Journal</a>.</span></li>
+<li><time>Mar 2026</time><span>Accepted for publication; preprint on <a href="https://arxiv.org/abs/2603.27741">arXiv</a>.</span></li>
+<li><time>Oct 2025</time><span>Code released and archived on <a href="https://doi.org/10.5281/zenodo.17468097">Zenodo</a>.</span></li>
+</ul></div></section>
+
+<section class="alt" id="explore"><div class="wrap"><h2>Explore SB 230 in 3D</h2>
+<div class="stage"><canvas id="explorer-canvas" tabindex="0" aria-label="Rotatable 3D point cloud of hot gas, superbubble SB 230 and supernova injections. Drag or use arrow keys to rotate."></canvas>
+<div class="hud">t = 213 Myr · 1 kpc³ · drag to rotate</div></div>
+<div class="controls">
+<label><input type="checkbox" id="t-gas"><span class="dot" style="background:#21918c"></span>Hot gas</label>
+<label><input type="checkbox" id="t-sb"><span class="dot" style="background:var(--mask)"></span>SB 230</label>
+<label><input type="checkbox" id="t-sn"><span class="dot" style="background:#ff9e33"></span>SN injections</label>
+<label><input type="checkbox" id="t-highlight">Highlight bubble</label>
+<label><input type="checkbox" id="t-spin">Auto-rotate</label>
+<label>Gas opacity <input type="range" id="gas-alpha" min="0.02" max="0.8" step="0.01" value="0.32"></label>
+<label>Zoom <input type="range" id="zoom" min="0.8" max="2.6" step="0.05" value="1.35"></label>
+<button type="button" id="reset">Reset view</button>
+</div>
+<div class="colorbar">lower density <i></i> higher density</div>
+<figcaption style="text-align:center">A downsampled surface sample of the simulation snapshot, for web viewing. The full-resolution interactive figure is in the <a href="https://doi.org/10.3847/1538-4357/ae5a26">online article</a>.</figcaption>
+</div></section>
+
+<section id="abstract"><div class="wrap"><h2>Abstract</h2>
+<p class="narrow">We developed a computer vision-based methodology to achieve precise 3D segmentation and tracking of superbubbles within magnetohydrodynamic simulations of the supernova-driven interstellar medium. Leveraging advanced 3D transformer models, our approach effectively captures the complex morphology and dynamic evolution of these astrophysical structures. To demonstrate the technique, we specifically focused on a superbubble exhibiting interesting interactions with its surrounding medium, driven by a series of successive supernova explosions. Our model successfully generated detailed 3D segmentation masks, enabling us to visualize and analyze the bubble’s structural evolution over time. The results reveal insights into the superbubble’s growth patterns, energy retention, and interactions with the surrounding interstellar matter. This interdisciplinary approach not only enhances our understanding of superbubble dynamics but also offers a robust framework for investigating other complex phenomena in the cosmos.</p>
+<figure class="zoom" style="max-width:760px"><img src="static/img/teaser-io.webp" alt="Input density cubes and the isolated bubbles produced by the framework" loading="lazy"><figcaption><b>From a crowded density cube to a single bubble.</b> A supernova remnant at t = 191.8 Myr (top) and a superbubble at t = 213.0 Myr (bottom).</figcaption></figure>
+<ul class="stats"><li><strong>260</strong>3D simulation cubes</li><li><strong>256³</strong>voxels per 1 kpc cube</li><li><strong>26 Myr</strong>longest tracked bubble (SB 230)</li><li><strong>~10⁴⁴ J</strong>energy retained by SB 230</li></ul>
+</div></section>
+
+<section class="alt" id="method"><div class="wrap"><h2>Method</h2>
+<p class="narrow">Temperature thresholding works for isolated bubbles but breaks down when they merge and split. We learn 3D morphology with a physics-informed transformer, then track each bubble through time. Select a stage:</p>
+<div data-tabs><div class="pipeline" role="tablist">
+<button role="tab" aria-selected="true" aria-controls="m1" id="mt1"><small>Step 1</small>MHD dataset</button>
+<button role="tab" aria-selected="false" aria-controls="m2" id="mt2" tabindex="-1"><small>Step 2</small>Astro-UNETR</button>
+<button role="tab" aria-selected="false" aria-controls="m3" id="mt3" tabindex="-1"><small>Step 3</small>Physics-informed loss</button>
+<button role="tab" aria-selected="false" aria-controls="m4" id="mt4" tabindex="-1"><small>Step 4</small>SAM2 tracking</button>
+</div>
+<div role="tabpanel" id="m1" aria-labelledby="mt1">
+<p class="narrow">We use a supernova-driven, turbulent ISM simulation run with FLASH (<a href="https://doi.org/10.1088/0004-637X/750/2/104">Hill et al. 2012</a>). Density, temperature and vertical velocity are extracted from a central 1 kpc cube (256³ voxels) over 191–206 Myr and 251–361 Myr. Reference masks come from a T &gt; 10<sup>5.5</sup> K threshold, set by the atomic cooling curve.</p>
+<figure class="zoom" style="max-width:820px"><img src="static/img/dataset-grid.webp" alt="Density, temperature and vertical velocity slices at three heights" loading="lazy"><figcaption><b>Three input channels</b> at t = 191.9 Myr: density, temperature and v<sub>z</sub>, at z = −256, 0 and +256 pc.</figcaption></figure>
+</div>
+<div role="tabpanel" id="m2" aria-labelledby="mt2" hidden>
+<p class="narrow">Astro-UNETR adapts Swin-UNETR to astrophysical volumes. A hierarchical Swin Transformer encoder captures long-range structure, so a bubble’s top cap and bottom wall are recognised as one entity, and a convolutional decoder with skip connections restores fine detail. Training takes about 22 hours (300 epochs) on one RTX 4090.</p>
+<figure class="zoom"><img src="static/img/astro-unetr.webp" alt="Astro-UNETR architecture" loading="lazy"><figcaption><b>Architecture.</b> Multimodal 3D cubes go in; a semantic segmentation of all bubbles comes out.</figcaption></figure>
+</div>
+<div role="tabpanel" id="m3" aria-labelledby="mt3" hidden>
+<p class="narrow">A real bubble wall should mostly face cooler gas. We look at a 10-voxel (39 pc) shell just outside each segmented bubble and penalise the fraction of it that is still hot:</p>
+<div class="equation"><i>ℒ</i><sub>ℛ</sub> = <i>V</i><sub>h</sub> / <i>V</i><sub>t</sub></div>
+<p class="narrow"><i>V</i><sub>h</sub> is the shell volume with T &gt; 10<sup>5.5</sup> K and <i>V</i><sub>t</sub> the total shell volume. The loss is zero for a bubble with no hot-to-hot interface. It is trained together with a soft Dice loss, still permitting small physical openings.</p>
+</div>
+<div role="tabpanel" id="m4" aria-labelledby="mt4" hidden>
+<p class="narrow">The supernova log gives the starting point. SAM2 treats each cube as a video, one height slice per frame, and its memory bank carries the bubble’s identity from one timestep to the next, even through temporary connections with neighbours.</p>
+<figure class="zoom" style="max-width:900px"><img src="static/img/sam2.webp" alt="SAM2 instance tracking architecture" loading="lazy"><figcaption><b>Instance tracking.</b> The semantic segmentation and supernova points are turned into one bubble’s 3D mask.</figcaption></figure>
+</div></div>
+</div></section>
+
+<section id="tracking"><div class="wrap"><h2>Watch the bubble evolve</h2>
+<p class="narrow">SB 230 starts as a compact cavity, is fed by successive supernovae, opens tunnels toward its neighbours and the upper halo, and keeps its own identity throughout. Play or scrub through the timesteps.</p>
+<div class="players">
+<div class="player" data-frames="static/frames/s3d_0.webp,static/frames/s3d_1.webp,static/frames/s3d_2.webp,static/frames/s3d_3.webp,static/frames/s3d_4.webp,static/frames/s3d_5.webp,static/frames/s3d_6.webp,static/frames/s3d_7.webp" data-times="209,210,211,213,215,225,230,235" data-speed="900" data-alt="3D view of SB 230 within the surrounding hot gas">
+<h3>3D morphology</h3><img src="static/frames/s3d_0.webp" alt="3D view of SB 230 within the surrounding hot gas" loading="lazy">
+<div class="row"><button type="button">▶ Play</button><input type="range" min="0" value="0" step="1" aria-label="Time step"><output></output></div></div>
+<div class="player" data-frames="static/frames/s2d_00.webp,static/frames/s2d_01.webp,static/frames/s2d_02.webp,static/frames/s2d_03.webp,static/frames/s2d_04.webp,static/frames/s2d_05.webp,static/frames/s2d_06.webp,static/frames/s2d_07.webp,static/frames/s2d_08.webp,static/frames/s2d_09.webp,static/frames/s2d_10.webp,static/frames/s2d_11.webp,static/frames/s2d_12.webp,static/frames/s2d_13.webp,static/frames/s2d_14.webp,static/frames/s2d_15.webp,static/frames/s2d_16.webp,static/frames/s2d_17.webp,static/frames/s2d_18.webp,static/frames/s2d_19.webp,static/frames/s2d_20.webp,static/frames/s2d_21.webp,static/frames/s2d_22.webp,static/frames/s2d_23.webp,static/frames/s2d_24.webp,static/frames/s2d_25.webp,static/frames/s2d_26.webp,static/frames/s2d_27.webp" data-times="211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238" data-speed="450" data-alt="Density slice with SB 230 masked">
+<h3>Density slice at z = 167 pc</h3><img src="static/frames/s2d_00.webp" alt="Density slice with SB 230 masked" loading="lazy">
+<div class="row"><button type="button">▶ Play</button><input type="range" min="0" value="0" step="1" aria-label="Time step"><output></output></div></div>
+</div>
+<figcaption style="margin-top:1rem;text-align:center">Left: 3D density, SB 230 opaque. Right: the tracked mask on a 2D slice. Note that the 3D frames are unevenly spaced in time.</figcaption>
+</div></section>
+
+<section class="alt" id="results"><div class="wrap"><h2>Results</h2>
+<div data-tabs><div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" aria-controls="r1" id="rt1">Energy &amp; volume</button>
+<button role="tab" aria-selected="false" aria-controls="r2" id="rt2" tabindex="-1">Interconnectedness</button>
+<button role="tab" aria-selected="false" aria-controls="r3" id="rt3" tabindex="-1">Vertical velocity</button>
+<button role="tab" aria-selected="false" aria-controls="r4" id="rt4" tabindex="-1">Choosing a bubble</button>
+<button role="tab" aria-selected="false" aria-controls="r5" id="rt5" tabindex="-1">Resolution test</button>
+</div>
+<div role="tabpanel" id="r1" aria-labelledby="rt1">
+<p class="narrow"><b>The bubble holds its energy.</b> Volume grows tenfold in the first Myr to about 10⁷ pc³. Later supernovae drive further growth, and outflow into neighbours and the halo shrinks it. Total energy stays around 10⁴⁴ J.</p>
+<figure class="zoom" style="max-width:800px"><img src="static/img/energy_volume.webp" alt="Energy and volume of SB 230 over time" loading="lazy"><figcaption>Kinetic, thermal and total energy with bubble volume; red crosses mark supernova injections.</figcaption></figure>
+</div>
+<div role="tabpanel" id="r2" aria-labelledby="rt2" hidden>
+<p class="narrow"><b>How connected is a bubble to the rest of the ISM?</b> The interconnectedness ratio ℛ is the hot fraction of a 39 pc shell just outside the bubble. It adds structural context to porosity: when and where bubbles exchange mass and energy.</p>
+<figure class="zoom" style="max-width:820px"><img src="static/img/ratio-evo.webp" alt="Temperature composition of the bubble shell over time" loading="lazy"><figcaption>Temperature composition of the shell, with ℛ (black line).</figcaption></figure>
+<figure class="zoom" style="max-width:620px"><img src="static/img/ratio-plot.webp" alt="Temperature histograms of bubble shell and interior" loading="lazy"><figcaption>Shell and interior temperatures when isolated (209 Myr, ℛ = 0.019) and after a chimney forms (218 Myr, ℛ = 0.233).</figcaption></figure>
+</div>
+<div role="tabpanel" id="r3" aria-labelledby="rt3" hidden>
+<p class="narrow"><b>Chimney formation.</b> After an injection at 212 Myr a shock propagates outward. By 213 Myr the upward flow reaches a neighbouring structure and channels matter into the halo, while the dense midplane confines the base.</p>
+<figure class="zoom" style="max-width:640px"><img src="static/img/vertical-vel.webp" alt="Vertical cuts of density and velocity, 211 to 216 Myr" loading="lazy"><figcaption>211–216 Myr: density slice with the cut (red), density along the cut, and v<sub>z</sub>.</figcaption></figure>
+<figure class="zoom" style="max-width:640px"><img src="static/img/216-224.webp" alt="Vertical cuts, 216 to 224 Myr" loading="lazy"><figcaption>216–224 Myr: tunnels form after a supernova injection, then disintegrate.</figcaption></figure>
+<figure class="zoom" style="max-width:640px"><img src="static/img/226-234.webp" alt="Vertical cuts, 226 to 234 Myr" loading="lazy"><figcaption>226–234 Myr: the tunnel expands and opens the northern cap.</figcaption></figure>
+</div>
+<div role="tabpanel" id="r4" aria-labelledby="rt4" hidden>
+<p class="narrow"><b>What looks like a bubble in 2D may not be one.</b> 3D segmentation separates the discrete superbubble SB 230 from a large interconnected tunnel below it.</p>
+<figure class="zoom"><img src="static/img/middle-neck.webp" alt="SB 230 compared with a larger interconnected structure" loading="lazy"><figcaption>(a) 3D cube, (b) 2D slice at z = 202 pc, (c) the isolated SB 230, (d) the interconnected structure.</figcaption></figure>
+<figure class="zoom"><img src="static/img/cube_3D.webp" alt="Hot gas at 209 Myr from several viewing angles" loading="lazy"><figcaption>Hot gas (T &gt; 10<sup>5.5</sup> K) at t = 209 Myr, rotated about the z axis.</figcaption></figure>
+</div>
+<div role="tabpanel" id="r5" aria-labelledby="rt5" hidden>
+<p class="narrow"><b>Robust across resolution.</b> Applied directly to a 2 pc version of the simulation (210–213 Myr), the masks are qualitatively very similar to the 4 pc results.</p>
+<figure class="zoom"><img src="static/img/2D-high.webp" alt="SB 230 masks at 2 pc resolution" loading="lazy"><figcaption>Density slices at z = 167 pc, 2 pc resolution, with SB 230 masked.</figcaption></figure>
+</div></div>
+</div></section>
+
+<section id="bibtex"><div class="wrap narrow"><h2>BibTeX</h2>
+<div class="bib"><button type="button" class="copy" id="copy">Copy</button><pre id="bib">@article{Chen2026AstroUNETR,
+  author  = {Chen, Jing-Wen and Hill, Alex S. and Ordog, Anna and
+             Booth, Rebecca A. and Shehata, Mohamed S.},
+  title   = {Segmenting Superbubbles in a Simulated Multiphase Interstellar Medium using Computer Vision},
+  journal = {The Astrophysical Journal},
+  year    = {2026},
+  volume  = {1004},
+  pages   = {47},
+  doi     = {10.3847/1538-4357/ae5a26},
+  eprint  = {2603.27741},
+  archivePrefix = {arXiv}
+}</pre></div>
+</div></section>
+</main>
+
+<footer>
+Figures and text adapted from Chen et al. (2026), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code under <a href="https://github.com/Joycelyn-Chen/AstroUNETR/blob/main/LICENSE">Apache 2.0</a>.<br>
+Page layout inspired by <a href="https://physcap.github.io/">PhysCaP</a>.
+</footer>
+<dialog id="lightbox" aria-label="Full-size figure"><button type="button" aria-label="Close">×</button><img alt=""></dialog>
+<script src="static/js/cloud.js"></script>
+<script src="static/js/main.js"></script>
+</body>
+</html>
